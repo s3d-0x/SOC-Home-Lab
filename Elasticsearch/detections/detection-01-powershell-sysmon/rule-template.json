@@ -1,0 +1,50 @@
+{
+  "rule_id": "00000000-0000-0000-0000-000000000000",
+  "name": "Suspicious PowerShell Execution",
+  "description": "Detects PowerShell process launches matching suspicious criteria. Replace with what the rule detects and why it matters.",
+  "severity": "medium",
+  "risk_score": 47,
+  "interval": "5m",
+  "from": "now-9m",
+  "max_signals": 100,
+  "enabled": true,
+  "author": ["HyperEye"],
+  "license": "Proprietary",
+  "tags": [
+    "Domain: Endpoint",
+    "OS: Windows",
+    "Use Case: Threat Detection",
+    "Tactic: Execution"
+  ],
+  "references": [
+    "https://attack.mitre.org/techniques/T1059/001/"
+  ],
+  "false_positives": [
+    "Administrative scripts and software deployment tools that launch PowerShell."
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": [
+            {
+              "id": "T1059.001",
+              "name": "PowerShell",
+              "reference": "https://attack.mitre.org/techniques/T1059/001/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "## Triage\n\n- Review process.command_line and the parent process.\n- Check the user and host for related activity in the same window.\n\n## False positives\n\n- Describe known benign sources here.\n\n## Response\n\n- Describe containment and escalation steps here."
+}
