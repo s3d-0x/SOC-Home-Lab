@@ -1,26 +1,26 @@
-# Elastic Detection Engineering (Experimental)
+# Elastic Detection Engineering
 
-This folder contains experimental Elastic Security detection rules written in ES|QL / EQL, maintained as code alongside the Splunk detection packages.
+This repository contains Elastic Security detection rules written in ES|QL / EQL, maintained as code for the planned Elastic deployment (Elastic Cloud on GCP, Elastic MCP, and CI/CD auto-deploy).
 
-The starter folder was contributed by `secure0` in PR #3 and is being converted into proper detection-as-code packages for the planned Elastic deployment (Elastic Cloud on GCP, Elastic MCP, and CI/CD auto-deploy).
+The starter folder was contributed by `secure0` in PR #3 and is being converted into proper detection-as-code packages.
 
 ## Repository layout
 
 ```
-Elasticsearch/
-├── README.md
-├── templates/
-│   └── rule-template.json          # Generic Elastic rule template (NOT deployable)
-└── detections/
-    └── detection-01-powershell-sysmon/
-        ├── detection.yml           # Metadata, Elastic rule settings, validation status
-        ├── search.esql             # Detection query (source of truth)
-        └── detection.md            # Objective, data source, logic, validation, limitations
+detections/
+└── detection-01-powershell-sysmon/
+    ├── detection.yml           # Metadata, Elastic rule settings, validation status
+    ├── search.esql             # Detection query (source of truth)
+    └── detection.md            # Objective, data source, logic, validation, limitations
+templates/
+└── rule-template.json          # Generic Elastic rule template (NOT deployable)
+archive/
+└── splunk/                     # Legacy Splunk work (reference only, not validated)
 ```
 
 ## Package standard
 
-Every package under `Elasticsearch/detections/<package>/` must contain:
+Every package under `detections/<package>/` must contain:
 
 | File | Purpose |
 |---|---|
@@ -28,12 +28,12 @@ Every package under `Elasticsearch/detections/<package>/` must contain:
 | `search.esql` | The detection query (ES|QL; must start with `FROM` and not use unbounded `FROM *`) |
 | `detection.md` | Documentation: Objective, Data Source, Detection Logic, ES|QL Query, Validation, Investigation Procedure, Limitations |
 
-`templates/rule-template.json` is a generic template only. Do **not** place template or placeholder rules under `Elasticsearch/detections/`.
+`templates/rule-template.json` is a generic template only. Do **not** place template or placeholder rules under `detections/`.
 
 ## Lifecycle
 
 1. **Draft:** unfinished work stays in `drafts/`.
-2. **Package:** complete package under `Elasticsearch/detections/` with `validation.status: pending` until tested against a live Elastic deployment.
+2. **Package:** complete package under `detections/` with `validation.status: pending` until tested against a live Elastic deployment.
 3. **Validate:** CI runs `scripts/validate_detections.py` on every PR.
 4. **Promote / deploy:** after Elastic Cloud, MCP, and CI/CD deployment are wired up (Phases 4–7), rules with live validation may be marked `passed` and deployed through the Elastic Detection Rules API.
 

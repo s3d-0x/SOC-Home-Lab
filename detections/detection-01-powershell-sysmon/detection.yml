@@ -3,8 +3,7 @@ platform: elastic
 name: PowerShell Process Execution
 description: >
   Surfaces Windows PowerShell process creation events (Sysmon Event ID 1)
-  on win10 using Elastic ES|QL for analyst review. Elastic counterpart of
-  Splunk Detection 01.
+  on win10 using Elastic ES|QL for analyst review.
 status: experimental
 severity: low
 confidence: low
@@ -41,6 +40,5 @@ tags:
 validation:
   status: pending
   notes: >
-    Experimental port of Splunk Detection 01. The ES|QL query has not been
-    executed against a live Elastic deployment yet; validation will happen
-    after Elastic Cloud and MCP setup (Phases 4-7).
+    The ES|QL query has not been executed against a live Elastic deployment
+    yet; validation will happen after Elastic Cloud and MCP setup (Phases 4-7).

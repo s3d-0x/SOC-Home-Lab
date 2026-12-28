@@ -2,7 +2,7 @@
 
 ## 1. Summary
 
-Surfaces Windows PowerShell process creation events from Sysmon Event ID 1 on the Windows endpoint using Elastic ES|QL. This is the Elastic counterpart of Splunk Detection 01 and is a visibility/triage detection, not a high-confidence malicious alert.
+Surfaces Windows PowerShell process creation events from Sysmon Event ID 1 on the Windows endpoint using Elastic ES|QL. This is a visibility/triage detection, not a high-confidence malicious alert.
 
 | Property | Value |
 |---|---|
@@ -17,7 +17,7 @@ Surfaces Windows PowerShell process creation events from Sysmon Event ID 1 on th
 
 ## 2. Objective
 
-Identify PowerShell process creation events using Sysmon telemetry stored in Elastic, matching the visibility goal of Splunk Detection 01.
+Identify PowerShell process creation events using Sysmon telemetry stored in Elastic.
 
 ## 3. Data Source
 
@@ -61,7 +61,7 @@ FROM logs-windows.sysmon_operational-*
 - Planned validation (Phases 4–7):
   1. Verify index pattern and field mappings.
   2. Run the query against `win10` Sysmon data in Elastic.
-  3. Compare results with Splunk Detection 01 baseline.
+  3. Verify expected results against known benign PowerShell activity in the lab.
   4. Test rule creation via Elastic Detection Rules API.
   5. Mark `validation.status: passed` and enable deployment.
 
@@ -95,3 +95,4 @@ FROM logs-windows.sysmon_operational-*
 |---|---|
 | 2026-12-27 | Initial Elastic folder and ES|QL query contributed by `secure0` in PR #3 |
 | 2026-12-28 | Converted to detection-as-code package: added `detection.yml`, docs, removed `SORT`/`LIMIT`, moved generic template out of detections |
+| 2026-12-28 | Repository pivoted to Elastic-only; package moved to `detections/detection-01-powershell-sysmon/` |

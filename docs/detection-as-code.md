@@ -1,60 +1,46 @@
 # Detection-as-Code (DaC) Workflow
 
-This repository treats detections as code: every detection is a versioned package reviewed by pull request, validated by CI, and later deployed automatically to the SIEM.
+This repository treats detections as code: every detection is a versioned package reviewed by pull request, validated by CI, and later deployed automatically to Elastic Security.
 
 ## Principles
 
-1. **Git is the source of truth** — detections are edited in the repo, not in the SIEM UI.
+1. **Git is the source of truth** — detections are edited in the repo, not only in the Kibana UI.
 2. **PR-only changes** — `main` is protected; every change goes through a branch, pull request, and CI check.
 3. **One package per detection** — metadata, query, validation evidence, and documentation live together.
 4. **Validation is repeatable** — the same validator runs locally and in GitHub Actions.
-5. **No secrets in Git** — SIEM URLs/API keys live only in GitHub Actions secrets or protected environments.
+5. **No secrets in Git** — Elastic URLs, API keys, and tokens live only in GitHub Actions secrets or protected environments.
 6. **Drafts are isolated** — unfinished work stays in `drafts/` and is never deployed.
 
 ## Repository layout
 
 ```
 .
-├── detections/                                  # Validated Splunk packages
+├── detections/                                  # Validated Elastic detection packages
 │   └── detection-XX-name/
-│       ├── detection.yml                        # Metadata, log source, logic, schedule, validation
-│       ├── search.spl                           # Production SPL (no earliest=0)
-│       ├── backtest.spl                         # Historical backtest SPL (earliest=0)
-│       └── detection-XX-name.md                 # Documentation and evidence
-├── Elasticsearch/
-│   ├── README.md
-│   ├── templates/rule-template.json             # Generic template (never deployed)
-│   └── detections/
-│       └── detection-XX-name/
-│           ├── detection.yml                    # Metadata + Elastic rule settings
-│           ├── search.esql                      # ES|QL query
-│           └── detection.md                     # Documentation and validation notes
+│       ├── detection.yml                        # Metadata + Elastic rule settings
+│       ├── search.esql                          # ES|QL (or EQL/query) detection logic
+│       └── detection.md                         # Documentation and validation notes
+├── templates/
+│   └── rule-template.json                       # Generic template (never deployed)
 ├── drafts/                                      # Unfinished work (not validated, not deployed)
+├── archive/splunk/                              # Archived Splunk work (reference only)
 ├── scripts/validate_detections.py               # Shared local + CI validator
-├── docs/detection-as-code.md                    # This document
+├── docs/
+│   ├── detection-as-code.md                     # This document
+│   └── elastic-detections.md                    # Elastic package standard and lifecycle
 └── .github/
     ├── pull_request_template.md
     └── workflows/ValidateDetections.yml
 ```
 
-## Splunk package requirements
-
-- `detection.yml` includes required keys: `id`, `name`, `description`, `status`, `severity`, `owner`, `log_source`, `logic`, `schedule`, `mitre_attack`, `tags`, `spl_file`, `backtest_file`, `validation`.
-- `log_source` includes `index`, `host`, `sourcetype`, `source`, `event_ids`.
-- `schedule` includes `cron`, `earliest`, `latest`.
-- `validation.backtest.status` must be `passed`.
-- `search.spl` and `backtest.spl` exist, are non-empty, have balanced quotes/parentheses, do not use `index=*` or broken `| search src_ip=*`, and avoid `source=` typos.
-- `backtest.spl` contains `earliest=0`; `search.spl` does not.
-- At least one `.md` document exists with Objective, Data Source, Detection Logic, Validation, Investigation, and Limitations sections.
-
 ## Elastic package requirements
 
-- `detection.yml` includes `id`, `platform: elastic`, `name`, `description`, `status`, `severity`, `owner`, `log_source`, `elastic`, `mitre_attack`, `tags`, `query_file`, `validation`.
+- `detection.yml` includes required keys: `id`, `platform: elastic`, `name`, `description`, `status`, `severity`, `owner`, `log_source`, `elastic`, `mitre_attack`, `tags`, `query_file`, `validation`.
 - `elastic` includes a real UUIDv4 `rule_id` (unique, not the placeholder all-zero UUID), `type`, `interval`, `from`, `enabled`, `severity`, `risk_score`.
 - `log_source` includes `index_pattern`, `host`, `event_ids`; `index_pattern` must not be `*`.
 - `query_file` (`search.esql`) exists, is non-empty, has balanced quotes/parentheses, starts with `FROM` for ES|QL, and does not use unbounded `FROM *`.
-- Validation status is tracked; `pending` is allowed for experimental rules and produces a CI warning.
-- Documentation includes the same sections as Splunk packages.
+- `validation.status` is tracked; `pending` is allowed for untested rules and produces a non-blocking CI warning.
+- At least one `.md` document exists with Objective, Data Source, Detection Logic, Validation, Investigation, and Limitations sections.
 
 ## Local workflow
 
@@ -82,7 +68,7 @@ This repository treats detections as code: every detection is a versioned packag
 5. Commit and push:
 
    ```powershell
-   git add detections Elasticsearch drafts README.md docs
+   git add detections drafts README.md docs
    git commit -m "Add Detection 06: example"
    git push -u origin feat/detection-06-example
    ```
@@ -95,17 +81,20 @@ This repository treats detections as code: every detection is a versioned packag
 
 ## Promotion from draft
 
-1. Complete metadata, query, validation, and documentation.
+1. Complete metadata, ES|QL query, validation, and documentation.
 2. Move the folder:
-   - Splunk: `git mv drafts/<package> detections/<package>`
-   - Elastic: `git mv drafts/<package> Elasticsearch/detections/<package>`
+
+   ```powershell
+   git mv drafts/<package> detections/<package>
+   ```
+
 3. Run the validator and open a PR.
 
 ## Secrets policy
 
-- Never commit API keys, tokens, passwords, webhook URLs, or Elastic Cloud credentials.
+- Never commit Elastic Cloud URLs, API keys, tokens, passwords, or webhook URLs.
 - Never paste secrets into chat or issue/PR descriptions.
-- Deployment credentials will be stored in GitHub Actions secrets and protected environments (planned Phase 7: CI/CD auto-deploy to Elastic Detection Rules API).
+- Deployment credentials will be stored in GitHub Actions secrets and protected environments (planned Phase 7: CI/CD auto-deploy to the Elastic Detection Rules API).
 
 ## Planned agentic workflow (Phases 2–7)
 
@@ -113,5 +102,5 @@ This repository treats detections as code: every detection is a versioned packag
 2. OpenCode connects to Elastic MCP to inspect telemetry and test ES|QL.
 3. Agent creates a branch, writes the package + docs, runs the validator, commits, pushes, and opens a PR.
 4. CI validates the PR.
-5. After merge, GitHub Actions upserts the rule via Elastic Detection Rules API using protected secrets.
+5. After merge, GitHub Actions upserts the rule via the Elastic Detection Rules API using protected secrets.
 6. Agent verifies the deployed rule in Kibana/Elastic and records the result.
