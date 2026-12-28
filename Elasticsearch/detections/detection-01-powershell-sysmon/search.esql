@@ -4,5 +4,3 @@ FROM logs-windows.sysmon_operational-*
     AND ENDS_WITH(TO_LOWER(process.executable), "\\powershell.exe")
 | EVAL User = MV_CONCAT(user.name, "; ")
 | KEEP @timestamp, host.name, User, process.parent.executable, process.executable, process.command_line, winlog.event_data.IntegrityLevel
-| SORT @timestamp DESC
-| LIMIT 10

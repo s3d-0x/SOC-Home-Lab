@@ -1,8 +1,8 @@
-# SOC Home Lab — Splunk SIEM
+# SOC Home Lab — Splunk & Elastic Detection Engineering
 
 ## Overview
 
-This project documents my personal Security Operations Center (SOC) home lab, built to practice security monitoring, Windows event analysis, threat detection, and investigation using Splunk SIEM.
+This project documents my personal Security Operations Center (SOC) home lab, built to practice security monitoring, Windows event analysis, threat detection, and investigation. Detections are maintained as code: versioned in Git, validated in CI, and being extended from Splunk SPL to Elastic Security ES|QL as part of an agentic Detection-as-Code workflow.
 
 The goal is to understand how security events are generated on an endpoint, collected by a SIEM, and analyzed to identify potentially suspicious activity.
 
@@ -13,6 +13,7 @@ The goal is to understand how security events are generated on an endpoint, coll
 - Analyze process creation events and PowerShell execution.
 - Develop SPL queries to identify suspicious behavior.
 - Document investigation findings and potential detection improvements.
+- Convert detections to Elastic Security ES|QL and deploy them through CI/CD and agentic workflows.
 
 ## Lab Architecture
 
@@ -34,9 +35,12 @@ The attacker VM and any additional infrastructure are documented as implemented 
 
 - Splunk Enterprise
 - Splunk Universal Forwarder
+- Elastic Security (ES|QL) — experimental detection packages
 - Microsoft Sysmon
 - Windows 10
 - SPL (Search Processing Language)
+- GitHub Actions (Detection-as-Code CI)
+- OpenCode + LLM agents (planned agentic workflows)
 - Virtual machines and isolated lab networking
 
 ## Detection Engineering
@@ -160,6 +164,36 @@ index=main host=win10 sourcetype=WinEventLog source="WinEventLog:Microsoft-Windo
 - What was the parent process and command line (Sysmon Event ID 1)?
 - Was any file downloaded (Sysmon Event ID 11)?
 - Is this authorized administrative activity or a controlled test?
+
+### Detection 05 — Suspicious File Creation (Draft)
+
+Work in progress: see [`drafts/detection-05-file-creation/`](drafts/detection-05-file-creation/).
+
+The package is not yet validated, has no `detection.yml`/documentation, and uses `index=*` in its current queries. It will be promoted to `detections/` after the query is scoped, the backtest is documented, and the package passes CI.
+
+## Elasticsearch (Experimental)
+
+Experimental Elastic Security detection packages live under [`Elasticsearch/`](Elasticsearch/). The first package is an ES|QL counterpart of Detection 01:
+
+- Package: [`Elasticsearch/detections/detection-01-powershell-sysmon/`](Elasticsearch/detections/detection-01-powershell-sysmon/)
+- `detection.yml` — metadata and Elastic rule settings (`rule_id`, interval, severity, risk score)
+- `search.esql` — ES|QL query
+- `detection.md` — documentation, validation status, limitations
+
+The generic Elastic rule template is stored at `Elasticsearch/templates/rule-template.json` and is not a deployable rule. Elastic rules are currently `validation.status: pending` — no live Elastic deployment exists yet (planned: Elastic Cloud on GCP).
+
+## Detection-as-Code
+
+Detection-as-Code standards, branch/PR workflow, and the CI validator are documented in [`docs/detection-as-code.md`](docs/detection-as-code.md).
+
+Run validation locally from the repository root:
+
+```powershell
+python -m pip install -r requirements.txt
+python scripts/validate_detections.py
+```
+
+Every PR into `main` runs `.github/workflows/ValidateDetections.yml`, which validates both `detections/` (Splunk) and `Elasticsearch/detections/` (Elastic) packages.
 
 ## Investigation Evidence
 
