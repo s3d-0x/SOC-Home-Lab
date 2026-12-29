@@ -1,0 +1,49 @@
+id: DET-0002
+platform: elastic
+name: Suspicious PowerShell Command Line
+description: >
+  Detects Windows PowerShell process creation events (Sysmon Event ID 1)
+  on win10 whose command line contains common suspicious indicators such as
+  encoded commands, in-memory execution, download cradles, Base64 decoding,
+  or hidden windows.
+status: experimental
+severity: medium
+confidence: medium
+owner: s3d-0x
+created: "2026-12-29"
+updated: "2026-12-29"
+
+elastic:
+  rule_id: "cf7f496c-8fec-4eab-b949-23a4fec73434"
+  type: esql
+  interval: "5m"
+  from: "now-9m"
+  enabled: false
+  severity: medium
+  risk_score: 47
+
+log_source:
+  index_pattern: logs-windows.sysmon_operational-*
+  host: win10
+  event_ids: [1]
+
+query_file: search.esql
+doc_file: detection.md
+
+mitre_attack:
+  - T1059.001
+
+tags:
+  - powershell
+  - sysmon
+  - windows
+  - execution
+  - command-line
+  - defense-evasion
+
+validation:
+  status: pending
+  notes: >
+    No live Elastic deployment exists yet; the ES|QL query has not been executed
+    against real Sysmon telemetry. Field names and index mappings are assumed and
+    validation will happen after Elastic Cloud and MCP setup (Phases 4-7).
