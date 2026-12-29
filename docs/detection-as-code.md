@@ -24,13 +24,18 @@ This repository treats detections as code: every detection is a versioned packag
 │   └── rule-template.json                       # Generic template (never deployed)
 ├── drafts/                                      # Unfinished work (not validated, not deployed)
 ├── archive/splunk/                              # Archived Splunk work (reference only)
-├── scripts/validate_detections.py               # Shared local + CI validator
+├── scripts/
+│   ├── validate_detections.py                   # Shared local + CI validator
+│   └── deploy_elastic_rules.py                  # Kibana Detection Rules API upsert
 ├── docs/
 │   ├── detection-as-code.md                     # This document
-│   └── elastic-detections.md                    # Elastic package standard and lifecycle
+│   ├── elastic-detections.md                    # Elastic package standard and lifecycle
+│   └── elastic-deployment.md                    # CI/CD deployment via Detection Rules API
 └── .github/
     ├── pull_request_template.md
-    └── workflows/ValidateDetections.yml
+    └── workflows/
+        ├── ValidateDetections.yml
+        └── DeployElasticRules.yml
 ```
 
 ## Elastic package requirements
@@ -79,6 +84,8 @@ This repository treats detections as code: every detection is a versioned packag
 
 `.github/workflows/ValidateDetections.yml` runs on pushes to `main`, pull requests to `main`, and manual dispatch. It installs `requirements.txt` and runs `python scripts/validate_detections.py`. Any validation error fails the job; documentation/validation warnings are shown as annotations.
 
+`.github/workflows/DeployElasticRules.yml` deploys detection packages to Elastic Security after merges to `main` (and supports manual `workflow_dispatch` with a `dry_run` input). It validates first, then runs `python scripts/deploy_elastic_rules.py` against the Kibana Detection Rules API, performing an idempotent upsert by `rule_id` using secrets scoped to the `elastic-production` environment. It never runs on pull requests. See [elastic-deployment.md](elastic-deployment.md) for architecture, required secrets, and dry-run usage.
+
 ## Promotion from draft
 
 1. Complete metadata, ES|QL query, validation, and documentation.
@@ -94,7 +101,7 @@ This repository treats detections as code: every detection is a versioned packag
 
 - Never commit Elastic Cloud URLs, API keys, tokens, passwords, or webhook URLs.
 - Never paste secrets into chat or issue/PR descriptions.
-- Deployment credentials will be stored in GitHub Actions secrets and protected environments (planned Phase 7: CI/CD auto-deploy to the Elastic Detection Rules API).
+- Deployment credentials are stored in GitHub Actions secrets and the protected `elastic-production` environment; see [elastic-deployment.md](elastic-deployment.md).
 
 ## Planned agentic workflow (Phases 2–7)
 

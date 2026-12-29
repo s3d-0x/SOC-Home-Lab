@@ -1,0 +1,55 @@
+name: Deploy Elastic Rules
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "detections/**"
+      - "scripts/deploy_elastic_rules.py"
+      - "scripts/validate_detections.py"
+      - ".github/workflows/DeployElasticRules.yml"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run deployment in dry-run mode (no API calls)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-elastic-rules
+  cancel-in-progress: false
+
+jobs:
+  deploy-rules:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: elastic-production
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate detection packages
+        run: python scripts/validate_detections.py
+
+      - name: Deploy detection rules
+        env:
+          ELASTIC_KIBANA_URL: ${{ secrets.ELASTIC_KIBANA_URL }}
+          ELASTIC_API_KEY: ${{ secrets.ELASTIC_API_KEY }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            python scripts/deploy_elastic_rules.py --dry-run
+          else
+            python scripts/deploy_elastic_rules.py
+          fi
