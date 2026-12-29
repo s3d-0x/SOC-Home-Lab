@@ -68,6 +68,12 @@ Expected for a valid package with no live deployment: `PASSED`, with a non-block
 - GitHub Actions deployment secrets belong in GitHub Actions secrets and protected environments (Phase 7).
 - `opencode.json` uses `{env:VAR}` substitutions when credentials are needed; never inline credentials.
 
+## Elastic MCP
+
+- OpenCode has a remote MCP server named `elastic` (configured in `opencode.json`) exposing read-only Elastic Agent Builder tools.
+- Credentials come from the `ELASTIC_KIBANA_URL` and `ELASTIC_API_KEY` environment variables; never commit or print them.
+- Use the MCP tools for read-only querying and validation of telemetry and rules. See `docs/elastic-mcp.md`.
+
 ## Roadmap context
 
 - Phase 1: GitHub + CI/CD + DaC foundation — complete
