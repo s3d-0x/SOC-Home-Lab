@@ -1,0 +1,14 @@
+FROM logs-windows.sysmon_operational-*
+| WHERE event.code == "1"
+    AND host.name == "win10"
+    AND ENDS_WITH(TO_LOWER(process.executable), "\\powershell.exe")
+    AND (
+        TO_LOWER(process.command_line) LIKE "*encodedcommand*"
+        OR TO_LOWER(process.command_line) LIKE "*invoke-expression*"
+        OR TO_LOWER(process.command_line) LIKE "*downloadstring*"
+        OR TO_LOWER(process.command_line) LIKE "*downloadfile*"
+        OR TO_LOWER(process.command_line) LIKE "*frombase64string*"
+        OR TO_LOWER(process.command_line) LIKE "*windowstyle hidden*"
+    )
+| EVAL User = MV_CONCAT(user.name, "; ")
+| KEEP @timestamp, host.name, User, process.parent.executable, process.executable, process.command_line, winlog.event_data.IntegrityLevel
