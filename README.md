@@ -80,12 +80,17 @@ FROM logs-windows.sysmon_operational-*
 
 **Important:** PowerShell execution is not inherently malicious. Findings must be assessed in context before classifying activity as suspicious.
 
+## OpenCode <-> Elastic MCP
+
+OpenCode connects to the Elastic Agent Builder MCP server through a remote MCP server named `elastic` configured in `opencode.json`, enabling read-only querying and validation of Elastic telemetry and rules. Credentials are supplied through the `ELASTIC_KIBANA_URL` and `ELASTIC_API_KEY` environment variables and are never committed. Setup, privileges, verification, and troubleshooting are documented in [`docs/elastic-mcp.md`](docs/elastic-mcp.md).
+
 ## Detection-as-Code
 
 Detection-as-Code standards, package requirements, branch/PR workflow, and secrets policy are documented in:
 
 - [`docs/detection-as-code.md`](docs/detection-as-code.md)
 - [`docs/elastic-detections.md`](docs/elastic-detections.md)
+- [`docs/elastic-mcp.md`](docs/elastic-mcp.md)
 
 Run validation locally from the repository root:
 
